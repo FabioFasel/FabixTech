@@ -57,6 +57,7 @@ export async function onRequestGet({ request, env }) {
                     price: v.price,
                     stock: v.stock || 0,
                     ignoreStock: v.ignore_stock === 1 || v.ignore_stock === true,
+                    deliveryTime: v.delivery_time || '',
                     material: v.material || '',
                     quality: v.quality || '',
                     infill: v.infill || '',
