@@ -1,6 +1,5 @@
 export async function onRequestPost(context) {
     const { request, env } = context;
-
     try {
         const { email, subject, message } = await request.json();
 

@@ -40,7 +40,6 @@ export async function onRequestGet(context) {
         let productsCount = 0;
         let totalOrders = 0;
         let revenue = 0;
-
         try {
             const res = await env.DB.prepare("SELECT COUNT(*) as count FROM products").first();
             if (res) productsCount = res.count;

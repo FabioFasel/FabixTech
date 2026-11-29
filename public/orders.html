@@ -94,7 +94,6 @@
                 container.innerHTML = '<p>Bitte <a href="login">melde dich an</a>, um deine Bestellungen zu sehen.</p>';
                 return;
             }
-
             try {
                 const res = await fetch('/api/my-orders', {
                     headers: { 'Authorization': `Bearer ${token}` }

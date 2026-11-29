@@ -3,7 +3,6 @@ export async function onRequestGet(context) {
         const { results } = await context.env.DB.prepare(
             "SELECT id, stock, COALESCE(ignore_stock, 0) AS ignore_stock FROM product_variants"
         ).all();
-
         return new Response(JSON.stringify(results), {
             headers: { 
                 'Content-Type': 'application/json',

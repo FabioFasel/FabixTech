@@ -24,7 +24,6 @@ export async function onRequestGet({ request, env }) {
     if (!sessionId) {
         return new Response(JSON.stringify({ valid: false }), { status: 401, headers: corsHeaders });
     }
-
     try {
         const user = await env.DB.prepare(
             "SELECT email, is_admin FROM users WHERE session_id = ?"

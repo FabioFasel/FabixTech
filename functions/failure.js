@@ -1,6 +1,5 @@
 export async function onRequestGet(context) {
     const begruessungText = "Es gab ein Problem!";
-
     const html = `
     <!DOCTYPE html>
     <html lang="de">

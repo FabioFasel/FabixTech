@@ -483,7 +483,6 @@ function initSwissZipAutocomplete() {
 
     zipInput.addEventListener('input', async (e) => {
         const zip = e.target.value.trim();
-
         if (/^[1-9][0-9]{3}$/.test(zip)) {
             try {
                 const response = await fetch(`https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&searchText=${zip}&entryLocations=zipcode`);

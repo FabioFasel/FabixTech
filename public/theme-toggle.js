@@ -23,7 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleBtn.className = 'theme-toggle-btn';
         toggleBtn.setAttribute('aria-label', 'Dark Mode umschalten');
         document.body.appendChild(toggleBtn);
-        
         toggleBtn.addEventListener('click', toggleDarkMode);
     }
 

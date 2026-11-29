@@ -18,7 +18,6 @@ export async function onRequestGet(context) {
         const cleanEmail = email.trim().toLowerCase();
         const cleanId = productId.trim().toLowerCase();
         const cleanTitle = product && product.title ? product.title.trim().toLowerCase() : cleanId;
-
         const hasBought = await env.DB.prepare(`
             SELECT oi.id FROM order_items oi
             JOIN orders o ON oi.order_id = o.id

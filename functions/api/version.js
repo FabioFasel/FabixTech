@@ -24,7 +24,6 @@ export async function onRequestGet(context) {
     try {
         const numRow = await env.DB.prepare("SELECT value FROM settings WHERE key = 'version_number'").first();
         const stageRow = await env.DB.prepare("SELECT value FROM settings WHERE key = 'version_stage'").first();
-
         const versionNumber = numRow ? numRow.value : '1.0.0';
         const versionStage = stageRow ? stageRow.value : '';
 

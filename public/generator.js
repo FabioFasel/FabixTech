@@ -91,7 +91,6 @@ function renderDynamicSections(selectedCategory, allProducts) {
     }
 
     container.innerHTML = sectionsHtml;
-
     setTimeout(equalizeCardHeights, 50);
 
     if (typeof initSliders === 'function') initSliders();

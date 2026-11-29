@@ -6,7 +6,6 @@ function parseCookie(cookieString, key) {
 
 export async function onRequestGet(context) {
     const { request, env } = context;
-
     const cookieHeader = request.headers.get('Cookie') || '';
     const authHeader = request.headers.get('Authorization') || '';
 

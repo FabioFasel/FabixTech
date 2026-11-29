@@ -59,7 +59,6 @@ export async function onRequestPost(context) {
         if (!variantId) {
             return new Response(JSON.stringify({ error: "Variant ID fehlt." }), { status: 400, headers: corsHeaders });
         }
-
         const updates = [];
         const params = [];
 

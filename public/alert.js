@@ -114,7 +114,6 @@ window.showAlert = function(message, title = "Hinweis") {
 
     document.getElementById('custom-alert-title').innerText = title;
     document.getElementById('custom-alert-message').innerText = message;
-
     overlay.style.display = 'flex';
     
     setTimeout(() => {

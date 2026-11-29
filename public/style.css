@@ -1329,8 +1329,7 @@ html, body, .navbar, .tech-box, .material-card, footer {
     }
 }
 
-.cart-icon,
-.user-menu-container {
+.cart-icon, .user-menu-container {
     flex-shrink: 0;
 }
 

@@ -121,7 +121,6 @@ export async function onRequestPost(context) {
 
             verifiedDiscount = Math.min(serverTotal, verifiedDiscount);
             const finalTotal = Math.max(0, serverTotal - verifiedDiscount);
-
             if (finalTotal > 0.05) {
                 return new Response(JSON.stringify({ error: `Die Bestellung ist nicht kostenlos (Restbetrag: ${finalTotal.toFixed(2)} CHF).` }), { status: 400 });
             }

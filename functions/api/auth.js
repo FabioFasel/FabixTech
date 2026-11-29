@@ -125,7 +125,6 @@ async function sendCodeEmail(env, recipient, subject, code, introText) {
 export async function onRequestPost(context) {
     const { request, env } = context;
     const data = await request.json();
-    
     let { action, email, password, code, newPassword, profile_picture, name, turnstileToken } = data;
     
     email = sanitizeInput(email);

@@ -4,7 +4,6 @@ export async function onRequestPost(context) {
     const stripe = new Stripe(context.env.STRIPE_SECRET_KEY);
     const signature = context.request.headers.get('stripe-signature');
     const body = await context.request.text();
-
     let event;
     try {
         event = await stripe.webhooks.constructEventAsync(body, signature, context.env.STRIPE_WEBHOOK_SECRET);

@@ -92,6 +92,7 @@ export async function onRequestGet({ request, env }) {
         };
 
         const jsonString = JSON.stringify(backupData, null, 2);
+        
         const fileName = `fabixtech-complete-backup-${new Date().toISOString().split('T')[0]}.json`;
 
         return new Response(jsonString, {

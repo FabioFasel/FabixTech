@@ -951,7 +951,7 @@ footer {
     z-index: 1000;
     transition: right 0.3s ease;
 
-    .product-card:hover .nav-arrow {
+  .product-card:hover .nav-arrow {
     opacity: 1;
     pointer-events: auto; 
     }

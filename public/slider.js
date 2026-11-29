@@ -20,7 +20,6 @@ window.initSliders = function() {
             nextBtn.addEventListener('click', (event) => {
                 event.preventDefault();
                 event.stopPropagation();
-                
                 const imagesData = imgElement.getAttribute('data-images');
                 if (!imagesData) return;
                 

@@ -32,7 +32,6 @@ export async function onRequestGet({ env }) {
     try {
         const { results: sections } = await env.DB.prepare("SELECT * FROM shop_sections WHERE is_active = 1 ORDER BY sort_order ASC").all();
         const { results: mappings } = await env.DB.prepare("SELECT * FROM section_products").all();
-
         const formatted = sections.map(sec => ({
             id: sec.id,
             title: sec.title,

@@ -20,7 +20,6 @@ export async function onRequestPost(context) {
 
     try {
         const body = await request.json();
-
         if (body.type === 'order_confirmation') {
             const { recipient, customerName, orderId, items, subtotal, discount, promoCode, shipping, total } = body;
 

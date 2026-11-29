@@ -6,7 +6,6 @@ function parseCookie(cookieString, key) {
 
 async function checkAdminAuth(context) {
     const { request, env } = context;
-    
     const cookieHeader = request.headers.get('Cookie') || '';
     const authHeader = request.headers.get('Authorization') || '';
     

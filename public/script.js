@@ -253,7 +253,6 @@ function logoutUser() {
 function renderUserMenu() {
     const root = document.getElementById('user-menu-root');
     if (!root) return;
-
     const userStr = localStorage.getItem('user');
     if (userStr) {
         const user = JSON.parse(userStr);

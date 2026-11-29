@@ -49,4 +49,4 @@ jobs:
     - name: Änderungen automatisch auf GitHub speichern
       uses: stefanzweifel/git-auto-commit-action@v5
       with:
-        commit_message: "🤖 Automatische Bereinigung: .html aus internen Links entfernt"
+        commit_message: "Automatische Bereinigung: .html aus internen Links entfernt"

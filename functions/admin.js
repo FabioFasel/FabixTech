@@ -8,7 +8,6 @@ export async function onRequest(context) {
     const request = context.request;
     const cookieHeader = request.headers.get('Cookie') || '';
     const authHeader = request.headers.get('Authorization') || '';
-
     let sessionId = parseCookie(cookieHeader, 'session_id');
     if (!sessionId && authHeader.startsWith('Bearer ')) {
         sessionId = authHeader.substring(7).trim();

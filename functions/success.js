@@ -80,7 +80,6 @@ export async function onRequestGet(context) {
 
         const isOnlyDigital = items.every(i => i.isGiftCard || (i.name || '').toLowerCase().includes('gutschein') || (i.name || '').toLowerCase().includes('gift'));
         shippingCost = paymentIntent.metadata?.shipping_cost !== undefined ? parseFloat(paymentIntent.metadata.shipping_cost) : (isOnlyDigital ? 0.00 : 5.90);
-
         const existingOrder = await context.env.DB.prepare(
             "SELECT id FROM orders WHERE payment_intent_id = ?"
         ).bind(paymentIntentId).first();

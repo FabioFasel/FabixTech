@@ -48,7 +48,6 @@ export async function onRequestPost(context) {
     }
     const cleanCode = code.trim().toUpperCase();
     const storedValue = type === 'fixed' ? Math.round(parseFloat(value) * 100) : parseFloat(value);
-
     await context.env.DB.prepare(
         "INSERT OR REPLACE INTO promo_codes (code, type, value) VALUES (?, ?, ?)"
     ).bind(cleanCode, type, storedValue).run();

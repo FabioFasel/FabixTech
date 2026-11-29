@@ -11,7 +11,6 @@ function scrollSlider(arrowButton, direction) {
 
 function checkSliderArrows() {
     const containers = document.querySelectorAll('.color-slider-container');
-    
     containers.forEach(container => {
         const track = container.querySelector('.color-slider-track');
         const leftArrow = container.querySelector('.nav-arrow.left');

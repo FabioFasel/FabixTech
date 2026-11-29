@@ -40,7 +40,6 @@ export async function onRequestGet({ request, env }) {
     try {
         const url = new URL(request.url);
         const includeInactive = url.searchParams.get('all') === 'true';
-
         const sql = includeInactive 
             ? "SELECT * FROM products ORDER BY sort_order ASC, created_at DESC" 
             : "SELECT * FROM products WHERE is_active = 1 OR is_active IS NULL ORDER BY sort_order ASC, created_at DESC";
