@@ -101,7 +101,63 @@ async function handleUpdateOrder(context) {
 }
 
 export async function onRequestPost(context) {
-    return handleUpdateOrder(context);
+    const isAdmin = await checkAdminAuth(context);
+    if (!isAdmin) {
+        return new Response(JSON.stringify({ error: "Zugriff verweigert" }), { 
+            status: 401,
+            headers: corsHeaders
+        });
+    }
+
+    const data = await context.request.json();
+
+    if (data.action === 'create_manual_order') {
+        const o = data.order;
+        const items = data.items || [];
+
+        if (!o || !o.id || !o.customer_name) {
+            return new Response(JSON.stringify({ error: "Unvollständige Bestelldaten" }), { status: 400, headers: corsHeaders });
+        }
+
+        try {
+            await context.env.DB.prepare(`
+                INSERT INTO orders (id, payment_intent_id, customer_name, customer_email, shipping_address, shipping_note, tracking_number, total_amount, discount_amount, promo_code, shipping_cost, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `).bind(
+                o.id,
+                o.payment_intent_id || null,
+                o.customer_name,
+                o.customer_email || '',
+                o.shipping_address || '',
+                o.shipping_note || '',
+                o.tracking_number || '',
+                parseFloat(o.total_amount) || 0,
+                parseFloat(o.discount_amount) || 0,
+                o.promo_code || 'Keiner',
+                parseFloat(o.shipping_cost) || 5.90,
+                o.status || 'Offen'
+            ).run();
+
+            for (const item of items) {
+                await context.env.DB.prepare(`
+                    INSERT INTO order_items (order_id, product_name, variant, quantity, price)
+                    VALUES (?, ?, ?, ?, ?)
+                `).bind(
+                    o.id,
+                    item.product_name,
+                    item.variant || 'Standard',
+                    parseInt(item.quantity) || 1,
+                    parseFloat(item.price) || 0
+                ).run();
+            }
+
+            return new Response(JSON.stringify({ success: true }), { headers: corsHeaders });
+        } catch (err) {
+            return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders });
+        }
+    }
+
+    return handleUpdateOrder(context, data);
 }
 
 export async function onRequestPut(context) {

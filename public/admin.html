@@ -317,6 +317,74 @@
             transform: translateX(22px);
         }
 
+        #manual-order-card {
+            background: var(--bg-card);
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            transition: background-color 0.4s ease, border-color 0.4s ease;
+        }
+
+        #manual-order-form .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 4px;
+        }
+
+        @media (max-width: 600px) {
+            #manual-order-form .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        #manual-order-form .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        #manual-order-form label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        #manual-order-form input, #manual-order-form select, #manual-order-form textarea {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-size: 14px;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        #manual-order-form input:focus, #manual-order-form select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .manual-item-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+            background: var(--bg-body);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        @media (max-width: 768px) {
+            .manual-item-box {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
         @media (max-width: 1024px) {
             .theme-toggle-btn {
                 bottom: 20px;
@@ -346,11 +414,101 @@
         <div id="tab-orders">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h3 style="margin: 0;">Bestellübersicht</h3>
-                <select id="order-view-filter" onchange="loadOrders()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-weight: 600;">
-                    <option value="active" selected>Aktuell & letzte 30 Tage</option>
-                    <option value="all">Alle Bestellungen (Archiv)</option>
-                </select>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button type="button" onclick="toggleManualOrderForm()" style="background: var(--primary); padding: 8px 14px; font-size: 13px;">
+                        <i class="fa-solid fa-plus"></i> Bestellung manuell hinzufügen
+                    </button>
+                    <select id="order-view-filter" onchange="loadOrders()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-weight: 600;">
+                        <option value="active" selected>Aktuell & letzte 30 Tage</option>
+                        <option value="all">Alle Bestellungen (Archiv)</option>
+                    </select>
+                </div>
             </div>
+
+            <div id="manual-order-card" class="order-card" style="display: none; margin-bottom: 25px; border: 2px dashed var(--primary);">
+                <h3 style="margin-top: 0; margin-bottom: 15px;">Manuelle Bestellung erfassen</h3>
+                <form id="manual-order-form" onsubmit="submitManualOrder(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Bestell-ID (Automatisch generiert)*</label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="text" id="man-order-id" required readonly style="background: var(--bg-body); font-weight: bold;">
+                                <button type="button" onclick="generateManualIds()" style="padding: 0 12px; background: #334155;">Neu</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Intent ID (Stripe Format)</label>
+                            <input type="text" id="man-payment-intent" placeholder="pi_... (leer lassen falls bar/kostenlos)">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Kundenname*</label>
+                            <input type="text" id="man-customer-name" required placeholder="Max Muster">
+                        </div>
+                        <div class="form-group">
+                            <label>E-Mail-Adresse*</label>
+                            <input type="email" id="man-customer-email" required placeholder="max@example.ch">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Lieferadresse (Strasse, Plz Ort, CH)*</label>
+                        <input type="text" id="man-shipping-address" required placeholder="Waldweg 1, 3184 Wünnewil, CH">
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Lieferhinweis (optional)</label>
+                            <input type="text" id="man-shipping-note" placeholder="z.B. Bitte vor die Tür stellen">
+                        </div>
+                        <div class="form-group">
+                            <label>Sendungsnummer Post (optional)</label>
+                            <input type="text" id="man-tracking-number" placeholder="99.00...">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Status*</label>
+                            <select id="man-status" style="padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-body); color: var(--text-main);">
+                                <option value="Offen">Offen</option>
+                                <option value="In Bearbeitung">In Bearbeitung</option>
+                                <option value="Versendet">Versendet</option>
+                                <option value="Zugestellt">Zugestellt</option>
+                                <option value="Storniert">Storniert</option>
+                                <option value="Digital abgeschlossen">Digital abgeschlossen</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Versandkosten (CHF)*</label>
+                            <input type="number" step="0.05" id="man-shipping-cost" value="5.90" required>
+                        </div>
+                    </div>
+
+                    <h4 style="margin: 15px 0 10px 0;">Bestellte Artikel</h4>
+                    <div id="manual-items-container"></div>
+                    <button type="button" onclick="addManualItemField()" style="background: #334155; margin-bottom: 20px; font-size: 13px;">+ Artikel hinzufügen</button>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Aktionscode / Gutschein (optional)</label>
+                            <input type="text" id="man-promo-code" placeholder="Keiner">
+                        </div>
+                        <div class="form-group">
+                            <label>Rabattbetrag (CHF)</label>
+                            <input type="number" step="0.05" id="man-discount-amount" value="0.00">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; margin-top: 15px;">
+                        <button type="submit" style="background: var(--primary); flex: 1;">Bestellung speichern</button>
+                        <button type="button" onclick="toggleManualOrderForm()" style="background: #334155;">Abbrechen</button>
+                    </div>
+                </form>
+            </div>
+
             <div id="orders-list"><p style="text-align:center; color: var(--text-muted);">Lade Bestellungen...</p></div>
         </div>
 
@@ -2019,6 +2177,130 @@
         } catch (err) {
             console.error("Fehler beim Generieren des Lieferscheins:", err);
             alert("Verbindungsfehler beim Erstellen des Lieferscheins.");
+        }
+    }
+
+    function toggleManualOrderForm() {
+        const card = document.getElementById('manual-order-card');
+        if (card.style.display === 'none' || !card.style.display) {
+            card.style.display = 'block';
+            generateManualIds();
+            if (document.querySelectorAll('.manual-item-box').length === 0) {
+                addManualItemField();
+            }
+        } else {
+            card.style.display = 'none';
+        }
+    }
+
+    function generateManualIds() {
+        const orderId = "ORD-" + Date.now();
+        document.getElementById('man-order-id').value = orderId;
+
+        const randomChars = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
+        const paymentIntentId = "pi_" + randomChars.substring(0, 24);
+        document.getElementById('man-payment-intent').value = paymentIntentId;
+    }
+
+    let manualItemCount = 0;
+    function addManualItemField() {
+        manualItemCount++;
+        const container = document.getElementById('manual-items-container');
+        const div = document.createElement('div');
+        div.className = 'manual-item-box';
+        div.id = `manual-item-${manualItemCount}`;
+        div.style.cssText = "display: flex; gap: 10px; margin-bottom: 10px; align-items: center; background: var(--bg-body); padding: 10px; border-radius: 6px; border: 1px solid var(--border);";
+
+        div.innerHTML = `
+            <input type="text" class="man-item-name" placeholder="Produktname" required style="flex: 2; padding: 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main);">
+            <input type="text" class="man-item-variant" placeholder="Variante (z.B. Blau)" required style="flex: 1.5; padding: 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main);">
+            <input type="number" class="man-item-qty" value="1" min="1" required style="width: 60px; padding: 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main);">
+            <input type="number" step="0.05" class="man-item-price" placeholder="Preis CHF" required style="width: 90px; padding: 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main);">
+            <button type="button" onclick="document.getElementById('manual-item-${manualItemCount}').remove()" style="background: #d40202; padding: 8px 12px; font-size: 12px;">X</button>
+        `;
+        container.appendChild(div);
+    }
+
+    async function submitManualOrder(event) {
+        event.preventDefault();
+
+        const orderId = document.getElementById('man-order-id').value;
+        const paymentIntentId = document.getElementById('man-payment-intent').value.trim() || null;
+        const customerName = document.getElementById('man-customer-name').value.trim();
+        const customerEmail = document.getElementById('man-customer-email').value.trim();
+        const shippingAddress = document.getElementById('man-shipping-address').value.trim();
+        const shippingNote = document.getElementById('man-shipping-note').value.trim();
+        const trackingNumber = document.getElementById('man-tracking-number').value.trim();
+        const status = document.getElementById('man-status').value;
+        const shippingCost = parseFloat(document.getElementById('man-shipping-cost').value) || 0;
+        const promoCode = document.getElementById('man-promo-code').value.trim() || 'Keiner';
+        const discountAmount = parseFloat(document.getElementById('man-discount-amount').value) || 0;
+
+        const items = [];
+        let itemsSubtotal = 0;
+
+        document.querySelectorAll('.manual-item-box').forEach(box => {
+            const name = box.querySelector('.man-item-name').value.trim();
+            const variant = box.querySelector('.man-item-variant').value.trim();
+            const quantity = parseInt(box.querySelector('.man-item-qty').value) || 1;
+            const price = parseFloat(box.querySelector('.man-item-price').value) || 0;
+
+            if (name && !isNaN(price)) {
+                items.push({ product_name: name, variant, quantity, price });
+                itemsSubtotal += price * quantity;
+            }
+        });
+
+        if (items.length === 0) {
+            alert("Bitte füge mindestens einen Artikel hinzu.");
+            return;
+        }
+
+        const totalAmount = Math.max(0, itemsSubtotal - discountAmount + shippingCost);
+
+        const payload = {
+            action: 'create_manual_order',
+            order: {
+                id: orderId,
+                payment_intent_id: paymentIntentId,
+                customer_name: customerName,
+                customer_email: customerEmail,
+                shipping_address: shippingAddress,
+                shipping_note: shippingNote,
+                tracking_number: trackingNumber,
+                status: status,
+                shipping_cost: shippingCost,
+                promo_code: promoCode,
+                discount_amount: discountAmount,
+                total_amount: totalAmount
+            },
+            items: items
+        };
+
+        const token = getSessionToken();
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        try {
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                alert("Manuelle Bestellung erfolgreich eingetragen!");
+                document.getElementById('manual-order-form').reset();
+                document.getElementById('manual-order-card').style.display = 'none';
+                document.getElementById('manual-items-container').innerHTML = '';
+                loadOrders();
+                loadDashboardStats();
+            } else {
+                alert("Fehler: " + (data.error || "Unbekannter Fehler"));
+            }
+        } catch (e) {
+            alert("Verbindungsfehler zum Server.");
         }
     }
     </script>
