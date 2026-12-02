@@ -880,11 +880,15 @@
         }
     }
 
+    let allAdminProducts = [];
+    let isEditingProduct = false;
+
     async function loadProductSortList() {
         const container = document.getElementById('product-sort-list');
         try {
-            const res = await fetch('/api/products');
+            const res = await fetch('/api/products?all=true');
             const products = await res.json();
+            allAdminProducts = products;
 
             if (!products || products.length === 0) {
                 container.innerHTML = '<p style="text-align:center; color: var(--text-muted);">Keine Produkte gefunden.</p>';
@@ -894,12 +898,12 @@
             let html = '';
             products.forEach((p, index) => {
                 html += `
-                    <div class="sortable-item" draggable="true" data-base-id="${p.baseId}">
+                    <div class="sortable-item" draggable="true" data-base-id="${p.baseId}" ondblclick="startEditProduct('${p.baseId}')" title="Doppelklick zum Bearbeiten dieses Produkts">
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <i class="fa-solid fa-grip-vertical" style="color: var(--text-muted);"></i>
                             <span style="font-weight: bold; min-width: 24px;">${index + 1}.</span>
                             <span>${p.title}</span>
-                            <small style="color: var(--text-muted);">(${p.baseId})</small>
+                            <small style="color: var(--text-muted);">(${p.baseId}) — <span style="color: var(--primary);">Doppelklick zum Bearbeiten</span></small>
                         </div>
                         <span style="font-size: 12px; color: var(--text-muted);">${p.category || ''}</span>
                     </div>
@@ -1136,48 +1140,56 @@
     }
 
     let variantCount = 0;
-    function addVariantField() {
+        function addVariantField(v = null) {
         variantCount++;
         const container = document.getElementById('variants-container');
         const div = document.createElement('div');
         div.className = 'variant-box';
         div.id = `variant-box-${variantCount}`;
         
+        const idVal = v ? v.id : '';
+        const nameVal = v ? v.name : '';
+        const priceVal = v ? v.price : '';
+        const imagesVal = v && v.images ? v.images.join(', ') : '';
+        const materialVal = v ? v.material : '';
+        const qualityVal = v ? v.quality : '';
+        const infillVal = v ? v.infill : '';
+
         div.innerHTML = `
             <button type="button" class="btn-remove-variant" onclick="removeVariantField(${variantCount})">Entfernen</button>
             <div class="form-grid">
                 <div class="form-group">
                     <label>Varianten ID*</label>
-                    <input type="text" class="var-id" required placeholder="gandalf_staff_mit_beleuchtung">
+                    <input type="text" class="var-id" required placeholder="gandalf_staff_mit_beleuchtung" value="${idVal}">
                 </div>
                 <div class="form-group">
                     <label>Varianten Name*</label>
-                    <input type="text" class="var-name" required placeholder="Mit Beleuchtung (3 LEDs)">
+                    <input type="text" class="var-name" required placeholder="Mit Beleuchtung (3 LEDs)" value="${nameVal}">
                 </div>
             </div>
             <div class="form-grid">
                 <div class="form-group">
                     <label>Preis (CHF)*</label>
-                    <input type="number" step="0.05" class="var-price" required placeholder="39.95">
+                    <input type="number" step="0.05" class="var-price" required placeholder="39.95" value="${priceVal}">
                 </div>
                 <div class="form-group">
                     <label>Bilder (Kommagetrennt)*</label>
-                    <input type="text" class="var-images" required placeholder="images/Gandalf-1.png, images/Gandalf-2.png">
+                    <input type="text" class="var-images" required placeholder="images/Gandalf-1.png, images/Gandalf-2.png" value="${imagesVal}">
                 </div>
             </div>
             <div class="form-grid">
                 <div class="form-group">
                     <label>Material</label>
-                    <input type="text" class="var-material" placeholder="PLA">
+                    <input type="text" class="var-material" placeholder="PLA" value="${materialVal}">
                 </div>
                 <div class="form-group">
                     <label>Qualität</label>
-                    <input type="text" class="var-quality" placeholder="0.16mm">
+                    <input type="text" class="var-quality" placeholder="0.2mm" value="${qualityVal}">
                 </div>
             </div>
             <div class="form-group">
                 <label>Infill</label>
-                <input type="text" class="var-infill" placeholder="20%">
+                <input type="text" class="var-infill" placeholder="15%" value="${infillVal}">
             </div>
         `;
         container.appendChild(div);
@@ -1236,18 +1248,18 @@
         const headers = { 'Content-Type': 'application/json' };
         if (token) headers['Authorization'] = `Bearer ${token}`;
 
+        const method = isEditingProduct ? 'PUT' : 'POST';
+
         try {
             const res = await fetch('/api/products', {
-                method: 'POST',
+                method: method,
                 headers: headers,
                 body: JSON.stringify(payload)
             });
 
             if (res.ok) {
-                alert("Produkt erfolgreich in D1 erstellt!");
-                document.getElementById('create-product-form').reset();
-                document.getElementById('variants-container').innerHTML = '';
-                addVariantField();
+                alert(isEditingProduct ? "Produkt erfolgreich aktualisiert!" : "Produkt erfolgreich in D1 erstellt!");
+                resetProductFormMode();
                 loadProductSortList();
             } else {
                 const err = await res.json();
@@ -1257,6 +1269,78 @@
             console.error("Fehler:", e);
             alert("Verbindungsfehler zum Server.");
         }
+    }
+
+    function startEditProduct(baseId) {
+        const product = allAdminProducts.find(p => p.baseId === baseId);
+        if (!product) return;
+
+        isEditingProduct = true;
+        
+        document.getElementById('prod-base-id').value = product.baseId;
+        document.getElementById('prod-base-id').readOnly = true; // Base ID kann beim Editieren nicht geändert werden (Primärschlüssel)
+        document.getElementById('prod-title').value = product.title || '';
+        document.getElementById('prod-category').value = product.category || '';
+        document.getElementById('prod-long-desc').value = product.longDescription || '';
+        document.getElementById('prod-is-custom').checked = Boolean(product.isCustom);
+
+        const creatorContainer = document.getElementById('creator-links-container');
+        creatorContainer.innerHTML = '';
+        creatorLinkCount = 0;
+        if (product.creatorLinks && product.creatorLinks.length > 0) {
+            product.creatorLinks.forEach(cl => {
+                addCreatorLinkField(cl.name, cl.url);
+            });
+        } else {
+            addCreatorLinkField();
+        }
+
+        const variantsContainer = document.getElementById('variants-container');
+        variantsContainer.innerHTML = '';
+        variantCount = 0;
+        if (product.variants && product.variants.length > 0) {
+            product.variants.forEach(v => {
+                addVariantField(v);
+            });
+        } else {
+            addVariantField();
+        }
+
+        const submitBtn = document.querySelector('#create-product-form button[type="submit"]');
+        submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Produkt aktualisieren';
+        submitBtn.style.background = '#16a34a';
+
+        let cancelBtn = document.getElementById('cancel-edit-btn');
+        if (!cancelBtn) {
+            cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.id = 'cancel-edit-btn';
+            cancelBtn.innerText = 'Bearbeiten abbrechen';
+            cancelBtn.style.cssText = 'background: #64748b; width: 100%; margin-top: 10px; font-size: 14px;';
+            cancelBtn.onclick = resetProductFormMode;
+            submitBtn.parentNode.appendChild(cancelBtn);
+        }
+
+        document.getElementById('create-product-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetProductFormMode() {
+        isEditingProduct = false;
+        document.getElementById('create-product-form').reset();
+        document.getElementById('prod-base-id').readOnly = false;
+        document.getElementById('creator-links-container').innerHTML = '';
+        document.getElementById('variants-container').innerHTML = '';
+        creatorLinkCount = 0;
+        variantCount = 0;
+        addCreatorLinkField();
+        addVariantField();
+
+        const submitBtn = document.querySelector('#create-product-form button[type="submit"]');
+        submitBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Produkt erstellen';
+        submitBtn.style.background = '#d40202';
+
+        const cancelBtn = document.getElementById('cancel-edit-btn');
+        if (cancelBtn) cancelBtn.remove();
     }
 
     function getSessionToken() {
