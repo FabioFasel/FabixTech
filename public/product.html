@@ -254,13 +254,14 @@
                         </div>
                         <div id="stock-alert-msg" style="font-size: 12px; margin-top: 6px; font-weight: 500;"></div>
                     </div>
-                </div>
-                <div class="product-footer">
-                    <div class="price-block">
-                        <span class="currency">CHF</span>
-                        <span class="price">${defaultVariant.price.toFixed(2).replace('.', ',')}</span>
+
+                    <div class="product-footer">
+                        <div class="price-block">
+                            <span class="currency">CHF</span>
+                            <span class="price">${defaultVariant.price.toFixed(2).replace('.', ',')}</span>
+                        </div>
+                        <button class="btn-buy" data-id="${defaultVariant.id}" onclick="addProductFromCard(this)">In den Warenkorb</button>
                     </div>
-                    <button class="btn-buy" data-id="${defaultVariant.id}" onclick="addProductFromCard(this)">In den Warenkorb</button>
                 </div>
             `;
 
