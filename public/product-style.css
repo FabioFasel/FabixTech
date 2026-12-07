@@ -424,7 +424,6 @@ body, .product-card-detail-view, #product-reviews-section, .material-card, .navb
     line-height: 1.6;
     color: var(--text-main);
     margin-bottom: 25px;
-    white-space: pre-line;
 }
 
 .long-description ul {
